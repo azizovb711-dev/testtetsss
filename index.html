@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jahon Adabiyoti Testi</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f5f0e8;
+    --card: #fffef9;
+    --text: #1a1410;
+    --text2: #5a4f42;
+    --border: #e0d5c5;
+    --accent: #8b5e3c;
+    --accent2: #c4914a;
+    --header-bg: #2c1f14;
+    --header-text: #f5f0e8;
+    --correct: #2d7a3c;
+    --correct-bg: #e8f5ea;
+    --correct-border: #5cb86a;
+    --wrong: #c0392b;
+    --wrong-bg: #fdecea;
+    --wrong-border: #e57373;
+    --neutral-hover: #f0e8dc;
+    --progress-bg: #e0d5c5;
+    --shadow: 0 2px 12px rgba(0,0,0,0.08);
+    --btn-next: #2c1f14;
+    --btn-next-text: #f5f0e8;
+    --score-bg: #2c1f14;
+  }
+  .dark {
+    --bg: #141010;
+    --card: #1e1814;
+    --text: #f0e8dc;
+    --text2: #b0a090;
+    --border: #3a2e24;
+    --accent: #d4956a;
+    --accent2: #f0b86a;
+    --header-bg: #0e0a08;
+    --header-text: #f0e8dc;
+    --correct: #4caf5a;
+    --correct-bg: #0d2e12;
+    --correct-border: #4caf5a;
+    --wrong: #e57373;
+    --wrong-bg: #2e0d0d;
+    --wrong-border: #e57373;
+    --neutral-hover: #2a211a;
+    --progress-bg: #3a2e24;
+    --shadow: 0 2px 16px rgba(0,0,0,0.4);
+    --btn-next: #d4956a;
+    --btn-next-text: #0e0a08;
+    --score-bg: #0e0a08;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Source Sans 3', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    transition: background 0.3s, color 0.3s;
+  }
+
+  header {
+    background: var(--header-bg);
+    color: var(--header-text);
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+  }
+
+  header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.15rem;
+    letter-spacing: 0.02em;
+    font-weight: 700;
+  }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .score-badge {
+    background: rgba(255,255,255,0.12);
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+  }
+
+  .theme-btn {
+    background: rgba(255,255,255,0.12);
+    border: none;
+    color: var(--header-text);
+    cursor: pointer;
+    border-radius: 50%;
+    width: 36px;
+    height: 36px;
+    font-size: 1.1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s;
+  }
+  .theme-btn:hover { background: rgba(255,255,255,0.22); }
+
+  .progress-bar {
+    height: 4px;
+    background: var(--progress-bg);
+    position: relative;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    transition: width 0.4s ease;
+  }
+
+  .container {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 20px 16px 40px;
+  }
+
+  .question-counter {
+    text-align: center;
+    font-size: 0.78rem;
+    color: var(--text2);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    font-weight: 600;
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px 20px 20px;
+    box-shadow: var(--shadow);
+    transition: background 0.3s, border-color 0.3s;
+  }
+
+  .question-text {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.02rem;
+    line-height: 1.6;
+    color: var(--text);
+    margin-bottom: 20px;
+    font-weight: 600;
+  }
+
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .option-btn {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 13px 16px;
+    text-align: left;
+    cursor: pointer;
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 0.95rem;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transition: background 0.15s, border-color 0.15s, transform 0.1s;
+    line-height: 1.45;
+    width: 100%;
+  }
+
+  .option-btn:not(.answered):hover {
+    background: var(--neutral-hover);
+    border-color: var(--accent);
+    transform: translateX(2px);
+  }
+
+  .option-btn .opt-letter {
+    min-width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--progress-bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--text2);
+    transition: background 0.2s, color 0.2s;
+    flex-shrink: 0;
+  }
+
+  .option-btn.correct {
+    background: var(--correct-bg);
+    border-color: var(--correct-border);
+    color: var(--correct);
+  }
+  .option-btn.correct .opt-letter {
+    background: var(--correct);
+    color: #fff;
+  }
+
+  .option-btn.wrong {
+    background: var(--wrong-bg);
+    border-color: var(--wrong-border);
+    color: var(--wrong);
+  }
+  .option-btn.wrong .opt-letter {
+    background: var(--wrong);
+    color: #fff;
+  }
+
+  .option-btn.disabled {
+    cursor: default;
+    opacity: 0.55;
+  }
+  .option-btn.correct, .option-btn.wrong { opacity: 1 !important; }
+
+  .feedback-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 16px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    animation: fadeUp 0.25s ease;
+  }
+  .feedback-row.ok {
+    background: var(--correct-bg);
+    color: var(--correct);
+    border: 1px solid var(--correct-border);
+  }
+  .feedback-row.err {
+    background: var(--wrong-bg);
+    color: var(--wrong);
+    border: 1px solid var(--wrong-border);
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .next-btn {
+    display: block;
+    width: 100%;
+    margin-top: 16px;
+    padding: 13px;
+    background: var(--btn-next);
+    color: var(--btn-next-text);
+    border: none;
+    border-radius: 10px;
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: 0.04em;
+    transition: opacity 0.2s, transform 0.1s;
+  }
+  .next-btn:hover { opacity: 0.88; transform: translateY(-1px); }
+  .next-btn:active { transform: translateY(0); }
+
+  /* Score screen */
+  .score-screen {
+    text-align: center;
+    padding: 30px 20px 20px;
+    animation: fadeUp 0.4s ease;
+  }
+  .score-circle {
+    width: 130px;
+    height: 130px;
+    border-radius: 50%;
+    background: var(--score-bg);
+    color: var(--header-text);
+    margin: 0 auto 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.25);
+  }
+  .score-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.5rem;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .score-of {
+    font-size: 0.8rem;
+    opacity: 0.7;
+    margin-top: 2px;
+  }
+  .score-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .score-sub {
+    color: var(--text2);
+    font-size: 0.9rem;
+    margin-bottom: 24px;
+  }
+  .score-grade {
+    display: inline-block;
+    padding: 6px 20px;
+    border-radius: 20px;
+    font-weight: 700;
+    font-size: 0.9rem;
+    letter-spacing: 0.05em;
+    margin-bottom: 24px;
+  }
+  .restart-btn {
+    display: inline-block;
+    padding: 13px 34px;
+    background: var(--btn-next);
+    color: var(--btn-next-text);
+    border: none;
+    border-radius: 10px;
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: 0.04em;
+    transition: opacity 0.2s;
+  }
+  .restart-btn:hover { opacity: 0.85; }
+
+  @media (min-width: 500px) {
+    .question-text { font-size: 1.08rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>📚 Jahon Adabiyoti</h1>
+  <div class="header-right">
+    <div class="score-badge" id="scoreBadge">0 / 0</div>
+    <button class="theme-btn" id="themeBtn" title="Kun/Tun rejimi">🌙</button>
+  </div>
+</header>
+<div class="progress-bar">
+  <div class="progress-fill" id="progressFill" style="width:0%"></div>
+</div>
+
+<div class="container">
+  <div id="quizArea"></div>
+</div>
+
+<script>
+const rawQuestions = [
+  {q:`"Qish kunlarining birida u ish topolmay bekorchi bo'lib qoldi. Kulbasida na yeyishga noni, na yoqishga o'tini qolgan edi. Er, xotin va bola ayoz va ochlikdan azob cheka boshlashdi. Shunda u o'g'irlik qildi... yigit esa besh yilga qamoqqa hukm qilindi." Savol: Ushbu parcha qaysi asardan olingan?`, opts:["Klod \"Gyo\"","Kichkina shahzoda","Shahzoda va gado","Marjon shodasi"], ans:0},
+  {q:`"Bir paytlar halol ishchi bo'lgan, endilikda o'g'ri hisoblangan. Uning qiyofasidan salobat va ulug'vorlik ufurib turardi..." Savol: Ushbu ta'rif kimga tegishli?`, opts:["Klod \"Gyo\"","Juylen Sorel","Rafael","Robinzon"], ans:0},
+  {q:`Viktor Gyugoning "Klod Gyo" asari qahramoni Klod qamoqxonaga tushganda yoshi nechchida edi?`, opts:["36","28","33","50"], ans:1},
+  {q:`"Frantsiyada har kuni juda ko'p odamlarning kallalari uzilmoqda... birinchi galda ......... bekor qiling." Nuqtalar o'rniga mos javobni toping.`, opts:["jallod lavozimini","Qamoq jazosini","Qiynab o'ldirish","Ishsizlikni"], ans:0},
+  {q:`"Kichkina shahzoda" asarida qaysi hayvon qo'lga o'rgatilmaganligi aytiladi?`, opts:["Tulki","Ilon","Qo'zichoq","Fil"], ans:1},
+  {q:`"Kichkina shahzoda" asarida shuhratparast nechinchi sayyorada yashar edi?`, opts:["2-sayyorada","6-sayyorada","1-sayyorada","5-sayyorada"], ans:3},
+  {q:`"Kichkina shahzoda" asarida 54 yildan beri bir sayyorada yashaydigan odamga birinchi marta qanday xalaqit berishgan edi?`, opts:["Tillaqo'ng'iz uchib kelgan","Kichkina shahzoda kelib qolgan","Shamol bo'lib qolgan","Yomg'ir yog'gan edi"], ans:0},
+  {q:`Kichkina shahzoda qadam ranjida qilgan yer nechinchi sayyora edi?`, opts:["7-sayyora","1-sayyora","10-sayyora","6-sayyora"], ans:0},
+  {q:`"Kichkina shahzoda" asarida yulduzlar korchalonga nima bo'lib ko'rinar edi?`, opts:["Oltin","Mayoq","Mitti shu'la","Kitob"], ans:0},
+  {q:`"Kichkina Shahzoda" asarini o'zbek tiliga ruschadan kim tarjima qilgan?`, opts:["Xayriddin Sultonov","Mirzo Kenjabek","Yo'ldosh Shamsharov","Xojiakbar Shayxov"], ans:0},
+  {q:`"Kichkina Shahzoda" asarida aytilishicha, dunyoda nimadan ko'ra qayg'uliroq narsa yo'q?`, opts:["do'stlarni unutib yuborish","kun tartibiga rioya etmay yashash","boylikni qo'ldan ketib qolishi","erta qarib qolish"], ans:0},
+  {q:`6-sayyora avvalgisidan o'n barobar katta edi. 6-sayyorada kim yashar edi? ("Kichkina shahzoda")`, opts:["Geograf","Shuhratparast","qirol","keksa tarixchi"], ans:0},
+  {q:`"Qari qirolning yurtidan ko'ra bu yer qiziqroq ekan" deb o'yladi Kichkina shahzoda. Gap qaysi sayyora haqida ketyapti?`, opts:["2-sayyora","3-sayyora","5-sayyora","8-sayyora"], ans:1},
+  {q:`U 1783-yilda Fransiyaning janubida joylashgan Grenobl shahrida advokat oilasida tug'ildi. 1800-yili Napoleon qo'shinlari safiga kiradi. Savol: U-kim?`, opts:["Stendal","Balzak","Mopassan","Bayron"], ans:0},
+  {q:`1827-yilda Stendalning ilk romani "..........." nashr etiladi. Asarda kambag'al rus qizi va zodagon oila farzandi Oktav de Maliverlarning fojiaviy muhabbati hikoya qilinadi. Nuqtalar o'rniga to'g'ri javobni toping.`, opts:["Armans","Vanina Vanini","Qizil va qora","Kromvel"], ans:0},
+  {q:`Qaysi javobda Stendalning 20-yillarda yozgan novellasi nomi to'g'ri ko'rsatilgan?`, opts:["Vanina Vanini","Qizil va qora","Kromvel","Armans"], ans:0},
+  {q:`Bu romanning ikkinchi sarlavhasi "XIX asr yilnomasi". Butun Fransiya, uning asosiy ijtimoiy kuchlari yoritib berilgan. Bu qaysi roman?`, opts:["Qizil va qora","Vanina Vanini","Sag'ri teri tilsimi","Kromvel"], ans:0},
+  {q:`1799-yilning 20-may kuni Tur shahrida tug'ilgan. Birinchi she'riy tragediyasi "Kromvel" muvaffaqiyatsiz chiqadi. Bu kim?`, opts:["Onore de Balzak","Stendal","Mopassan","Bayron"], ans:0},
+  {q:`1828-yilda "Shuanlar" romani nashr etildi. Shundan so'ng "Gobsek", "Yevgeniya Grande" va boshqa asarlari bosilib chiqdi. Bu yozuvchi — kim?`, opts:["Onore de Balzak","Stendal","Mopassan","Bayron"], ans:0},
+  {q:`Avtobiografik xarakterdagi "Martin Iden" romani yozuvchiga katta shuhrat keltirgan. 16 yil badiiy ijod bilan shug'ullangan amerikalik yozuvchi — kim?`, opts:["Jek London","M.Tven","T.Drayzer","U.Tekkere"], ans:0},
+  {q:`Jek Londonning qaysi asarida inson uchun bu olamda oltindan ko'ra muhimroq narsa — tirik qolish, halovatda yashash va maqsadga erishish g'oyasi mujassamlashgan?`, opts:["Hayotga muhabbat hikoyasi","Martin Iden romani","Oltin vasvasasi hikoyasi","Shimol yog'dusi qissasi"], ans:0},
+  {q:`Nobel mukofoti sohibi, «Fiyesta», «Bong kimni chorlamoqda?» asarlari muallifi — kim?`, opts:["Ernest Xeminguey","Jek London","Mark Tven","Uilyam Tekkere"], ans:0},
+  {q:`Braziliyada yashaydigan, «Alximik» va «Beshinchi tog'» romanlari bilan shuhrat qozongan yozuvchi — kim?`, opts:["Paulo Koelo","Pablo Neruda","R.Tagor","Jek London"], ans:0},
+  {q:`Yuksak va nozik his sohibi, boshqalarga bo'ysunmaydigan mag'rur shaxs, ko'pincha yolg'iz bo'ladi — bu qanday qahramon?`, opts:["Romantik qahramon","Ijobiy qahramon","Tipik qahramon","Xarakter darajasiga ko'tarilgan qahramon"], ans:0},
+  {q:`"Bazm kuni yetib keldi. Madam Luizel katta muvaffaqiyatga erishdi..." Hammani maftun etgan bu ayol bazmga taqib kelgan taqinchoqlarni kimdan olgan edi?`, opts:["ayollar monastrida birga tahsil olgan sobiq sinfdoshidan","Kursdosh dugonasidan","Qo'shni dugonasidan","Zargarlik do'konida ishlaydigan dugonasidan"], ans:0},
+  {q:`Hurmatli mister va madam Luizellarni 18-yanvar, dushanba kuni bo'ladigan bazm kechasiga kim taklif qilgan edi?`, opts:["Xalq Ta'limi Vazirligi va madam Jorjes Ramponnau","Xalq Ta'limi Vazirligi va mister Jorjes Ramponnau","Xalq Ta'limi Vazirligida ishlaydigan turmush o'rtog'i","Vazirlikda ishlaydigan turmush o'rtog'ining kotib do'stlari"], ans:2},
+  {q:`"Uning rangi oqarib ketdi. Chunki bu miqdordagi pul bilan u qurol sotib olishni va yakshanba kuni to'rg'ay ovlashga bormoqchi edi..." Orzulari armonga aylangan bu qahramon kim?`, opts:["Xalq Ta'limi Vazirligida ishlaydigan kichik kotib","Klod Gyo","Alben","Martin Iden"], ans:0},
+  {q:`"Chol qayiqda yolg'iz o'zi Golfstrimda baliq ovlardi. Dengizga chiqayotganiga mana ........... kun bo'ldi..." Nuqtalar o'rniga mos raqamlar qaysi javobda to'g'ri ko'rsatilgan?`, opts:["84, 40, 1, 3","86, 40, 1, 5","85, 20, 1, 3","65, 40, 1, 3"], ans:0},
+  {q:`"Chol va dengiz" asarida Santyago portretiga oid tasvir qaysi javobda to'g'ri ko'rsatilgan? ("oriq va holdan toygan, ensasini chuqur ajinlar tilib o'tgan...")`, opts:[`"Chol va dengiz" asaridagi Santyago tasviri`,"Martin Iden romanidagi Martin tasviri","Hayotga muhabbat hikoyasidagi ismsiz qahramon tasviri","Alvido qirol romani qahramoni Genri tasviri"], ans:0},
+  {q:`Santyago may oyi davomida nima yeb quvvat to'plagan va har kuni nima ichgan? ("Chol va dengiz")`, opts:["toshbaqa tuxumi, akulaning jigar moyi","Quyon go'shti, o'tgan yildan qolgan qizil vino","Tunets go'shti, muzdek pivo","To'g'ri javob berilmagan"], ans:0},
+  {q:`"Odamzodni yanchib tashlash mumkin, lekin uni yengib bo'lmaydi" — ushbu mashhur jumla qaysi asarga tegishli?`, opts:["Chol va dengiz","Martin Iden","Hayotga muhabbat","Alvido qirol"], ans:0},
+  {q:`O'z asarlarini axloqiy, falsafiy va analitik singari 3 ta turkumga bo'lgan yozuvchi kim?`, opts:["O.Balzak","Mopassan","Jek London","F.Stendal"], ans:0},
+  {q:`Nemis adabiyotshunosligi faniga asos solgan romantizm vakillarini toping.`, opts:["aka-uka Grimmlar","Fridrix va Avgust Shlegellar","Vinkelman, Gerder","Gegel, Gofmann"], ans:1},
+  {q:`Gyotening iblis bilan inson o'rtasidagi kurashini tasvirlagan buyuk asari qaysi?`, opts:["Faust","Mag'ribu mashriq devoni","Gyots fon Berlixingen","Yosh Verterning iztiroblari"], ans:0},
+  {q:`XVIII asr oxiri — XIX asrning birinchi yarmida Yevropa adabiyotida yetakchilik qilgan adabiy yo'nalish — ijodiy metod. Nuqtalar o'rniga mos javobni belgilang.`, opts:["Romantizm","Realizm","Simvolizm","Modernizm"], ans:0},
+  {q:`Voqelikni, mavjud borliqni badiiy ifa vositalari orqali o'ziga o'xshash shakllarda haqqoniy aks ettiradi. Ijodkor voqelikni barcha ziddiyatlari bilan qamrab olishga intiladi. Bu qaysi yo'nalish?`, opts:["Realizm","Romantizm","Simvolizm","Modernizm"], ans:0},
+  {q:`XIX asrning 20-30 yillarida jahon adabiyotida shakllangan, insonni har tomondan cheklovchi hayotning ijtimoiy asoslarini tanqidiy aks ettiruvchi ijodiy metod.`, opts:["Tanqidiy realizm","Romantizm","Simvolizm","Modernizm"], ans:0},
+  {q:`Shaxsning ruhiyatini tasvirlash asosiy mezon bo'lgan, inson hissiyoti yuksak darajada bo'rttirib tasvirlanadigan adabiy yo'nalish.`, opts:["Sentimentalizm","Romantizm","Simvolizm","Modernizm"], ans:0},
+  {q:`"Bu do'lvor, savodsiz ishchi yigit qotilga emas, ko'proq notiqqa o'xshab ketardi. U sud oldida ochiq yuz bilan dadil boqib turarkan..." Bu kimga tegishli tasvir?`, opts:["Klod Gyo","Merso","Jyulen","Matilda"], ans:0},
+  {q:`Uyg'onish davrining yirik namoyondasi xalq tilini himoya qilib, bu til orqali yagona milliy til yaratish kerak degan fikrni ilgari surgan. U kim edi?`, opts:["Dante Aligeri","Daniyel Defo","Sitseron","Shekspir"], ans:0},
+  {q:`"Marjon shodasi" novellasi muallifi kim?`, opts:["Mopassan","Chexov","Shekspir","Balzak"], ans:0},
+  {q:`Lirik turning asosini nima tashkil etadi?`, opts:["His-hayajon","Voqea","Konflikt","Intonatsiya"], ans:0},
+  {q:`Xalqni Sfinks balosidan qutqarib, mamlakat taxtini egallagan podshoh nomini toping.`, opts:["Edip","Lay","Zevs","Qirol Lir"], ans:0},
+  {q:`Juda rang-barang va murakkab falsafiy-estetik hodisa bo'lib, u badiiy tafakkur shaklidagi o'zigacha mavjud barcha an'anaviy qarashlarni inkor qiladi. Bu qaysi yo'nalish?`, opts:["Modernizm","Romantizm","Simvolizm","Realizm"], ans:0},
+  {q:`Yunon yozma adabiyotining bizga qadar yetib kelgan eng qadimgi yozma namunalari...`, opts:["«Iliada» va «Odisseya» eposlaridir","«Shoh Edip» tragediyasidir","«Zanjirband Prometey» tragediyasidir","«Medeya» tragediyasidir"], ans:0},
+  {q:`Homer «Iliada» dostonini yozishda kimning g'azabini kuylashda madad tilaydi?`, opts:["Axillesning","Gektorning","Parisning","Odisseyning"], ans:0},
+  {q:`Qadimgi Yunonlar qaysi shaharni "Ilion" deb ham ataganlar?`, opts:["Troya","Fiva","Sparta","Itaka"], ans:0},
+  {q:`Yunonlarda go'zallik va muhabbat ma'budasi, Troya shahzodasi Parisning homiysi sanalgan ma'budaning ismi nima?`, opts:["Afrodita","Gera","Afina","Artemida"], ans:0},
+  {q:`Dramaning paydo bo'lishini qadimgi Yunonlar qaysi ma'budga bog'lashgan?`, opts:["Dionis","Gera","Zevs","Apollon"], ans:0},
+  {q:`Quyidagi tragediyalardan qaysi biri Sofokl qalamiga mansub emas?`, opts:["«Zanjirband Prometey»","«Shoh Edip»","«Antigona»","«Ayaks»"], ans:0},
+  {q:`Yunon adabiyotining yuksak taraqqiyot bosqichiga ko'tarilgan davri nechanchi asrlarga to'g'ri keladi?`, opts:["Mil. avv. V-IV asrlarga","Mil. avv. VII-VI asrlarga","Mil. avv. V-VI asrlarga","Mil. avv. III-I asrlarga"], ans:0},
+  {q:`Qadimgi Yunonlar va hozirgi ilm ahli kimni tragediyaning otasi sifatida ulug'laydilar?`, opts:["Esxilni","Sofoklni","Yevripidni","Fespidni"], ans:0},
+  {q:`«Zanjirband Prometey» fojiasi qahramonlari berilgan qatorni toping.`, opts:["Prometey, Gefest, Io, Germes","Io, Lay, Medeya, Iokasta","Edip, Medeya, Io, Germes","Medeya, Yason, Lay, Okean"], ans:0},
+  {q:`«Medeya» qahramonlari keltirilgan qatorni toping.`, opts:["Yason, Medeya, Okean","Germes, Io, Kreont, Yason","Yason, Medeya, Kreont, Egey","Yason, Medeya, Prometey, Io"], ans:2},
+  {q:`Dastlabki Rim shoirlarining nomlari keltirilgan javobni aniqlang.`, opts:["Liviy Andronik, Gney Neviy, Kvint Enniy","Liviy Androniy, Feokrit, Menandr","Kallimax, Appoloniy Rodosskiy, Feokrit","Difil, Filemon, Menandr"], ans:0},
+  {q:`Yunonlarning Eney haqidagi afsonasini Rimliklar nima uchun rasmiy ravishda qabul qiladilar?`, opts:["Rim xalqining troyaliklardan tarqalganligi uchun","Yunon madaniyatini sevganliklari sababli","Eney Troya bahodiri bo'lganligi sababli","Eney ma'budlar avlodidan bo'lganligi uchun"], ans:0},
+  {q:`Ikki asr davomida Rim maktablarida asosiy o'quv darsligi bo'lgan asar qaysi?`, opts:["Latin Odisseyasi","Eneida","Xumcha","Qo'shaloq hayotnomalar"], ans:0},
+  {q:`Rimga asos solgan afsonaviy Romul va Rem qaysi mifologik qahramonning avlodlari sanaladi?`, opts:["Eneyning","Yazonning","Gektorning","Odisseyning"], ans:0},
+  {q:`«Iliada» dostonining bob va misralari to'g'ri ko'rsatilgan qatorni toping.`, opts:["24 bob, 15700 misradan","20 bob, 15500 misradan","22 bob, 16500 misradan","24 bob, 16500 misradan"], ans:0},
+  {q:`"Iliada" dostoni asosiy qahramonlaridan bo'lgan, dengiz ma'budasi Fetidaning o'g'li, ulug' Yunon pahlavonlaridan birining nomini aniqlang.`, opts:["Axilles","Odissey","Menelay","Agamemnon"], ans:0},
+  {q:`Yunon-Troya urushining boshlanishiga sabab bo'lgan, go'zal Yelenani olib qochgan Troya shahzodasining ismi nima?`, opts:["Paris","Eney","Priam","Gektor"], ans:0},
+  {q:`"Iliada" dostonidagi kulminatsion nuqta sanalgan jang kimlar o'rtasida bo'lib o'tadi?`, opts:["Paris va Menelay jangi","Gektor va Ayaks jangi","Patrokl va Gektor jangi","Axilles va Gektor jangi"], ans:3},
+  {q:`Troya shahzodasi Gektorga homiylik qilgan ma'budning nomini toping.`, opts:["Apollon","Zevs","Afrodita","Afina"], ans:0},
+  {q:`Qadimgi Yunonlar ma'budlaridan biri Dionis bilan bog'liq bo'lgan adabiy janr qaysi?`, opts:["drama","Hikoya","Roman","Doston"], ans:0},
+  {q:`Afsonalarga ko'ra yarim ma'bud sanalgan Troya bahodiri Eney qaysi ma'budaning farzandi bo'lgan?`, opts:["Venera","Minerva","Yunona","Diana"], ans:0},
+  {q:`"Odisseya" dostonini latin tiliga erkin tarjima qilgan rimlik shoirning nomini toping.`, opts:["Liviy Andronik","Katull","Gney Neviy","Kvint Enniy"], ans:0},
+  {q:`Troya urushi nihoyasiga yetgach Rimni tiklash uchun yo'l olgan va Odisseyga o'xshab bir necha yil dengizda sarson-sargardon kezgan afsonaviy qahramon kim?`, opts:["Eney","Romul","Gektor","Axill"], ans:0},
+  {q:`«Gulliverning sayohatlari», «Kitoblar jangi», «Bochka haqida ertak» asarlarining muallifi berilgan qatorni toping.`, opts:["Jonatan Svift","Shekspir","Robert Berne","Daniel Defo"], ans:0},
+  {q:`Qaysi qahramon eridan o'ch olish maqsadida o'z bolalarini o'ldiradi?`, opts:["Medeya","Lir","Yelena","Keksa Moor"], ans:0},
+  {q:`Avliyo Tiresiy, Iokasta, Lay, Edip qaysi asarning qahramonlari?`, opts:["«Shoh Edip»","«Medeya»","«Gerakl»","«Antigona»"], ans:0},
+  {q:`«Gerakl», «Medeya», «Geraklidlar» asarlari muallifi kim?`, opts:["Evripid","Esxil","Shekspir","Sofokl"], ans:0},
+  {q:`Evripid «Medeya» tragediyasidagi voqealarni qaysi afsonadan olgan?`, opts:["Argonavtlar turkumidagi","Gerakl turkumidagi","Troya turkumidagi","Fiva turkumidagi"], ans:0},
+  {q:`Umri davomida 90 ga yaqin sahna asarlari yaratgan, «Eroniylar», «Agamemnon» kabi tragediyalari yetib kelgan fojeanavis kim?`, opts:["Esxil","Seneka","Aristofan","Sofokl"], ans:0},
+  {q:`"Mehnat va kunlar" didaktik poemasining muallifi kim?`, opts:["Gesiod","Gerodot","Lukretsiy","Sofokl"], ans:0},
+  {q:`"Uning bexos sodir etgan jinoyati ayon bo'lganda... «Hayot harom, nafas harom, nikoh harom menga...» deya xitob qiladi. Ushbu qahramon kim?`, opts:["Edip","Prometey","Yason","Medeya"], ans:0},
+  {q:`Homerning "Iliada" va "Odisseya" dostonlarini o'zbek tiliga kim tarjima qilgan?`, opts:["Q.Mirmuhamedov","I.G'afurov","A.Oripov","E.Vohidov"], ans:0},
+  {q:`Mifologiya nima?`, opts:["Afsonalar yig'indisi","Ertaklar","She'rlar","Hikoya"], ans:0},
+  {q:`Feodalizmning markazi bo'lgan davlat qaysi?`, opts:["Fransiya","Germaniya","Niderlandiya","Ispaniya"], ans:0},
+  {q:`Mif nima?`, opts:["Rivoyat","She'r","Ilm","Miflar yig'indisi"], ans:0},
+  {q:`«Men odamlarni ular qanday bo'lishi lozim bo'lsa, shunday tasvir etaman, Evripid esa odamlarni, ular aslida qanday bo'lsalar, shunday tasvir etadi». Ushbu so'zlar kimga tegishli?`, opts:["Sofokl","Gomer","Esxil","Gorkiy"], ans:0},
+  {q:`"Odisseya" dostoni bosh qahramoni Odisseyning o'g'lining ismi?`, opts:["Telemax","Galin","Eney","Gorkiy"], ans:0},
+  {q:`Antik davrga oid qaysi asarda yer yuzida yashagan odamlar besh avlodga bo'linadi?`, opts:["Mehnat va kunlar","Eney afsonasi","Illiada","Odisseya"], ans:0},
+  {q:`Antik davr Yunon mifologiyasiga ko'ra, momaqaldiroq hamda bulutlar sultoni, ma'budlar ma'budi qanday nomlanadi?`, opts:["Zevs","Eney","Poseydon","Gefest"], ans:0},
+  {q:`Antik davr Yunon mifologiyasiga ko'ra, dengizlar hukmroni ma'budi qanday nomlanadi?`, opts:["Poseydon","Eney","Gelios","Axilles"], ans:0},
+  {q:`Antik davr Yunon mifologiyasiga ko'ra, quyosh ma'budi qanday nomlanadi?`, opts:["Gelios","Eney","Gefest","Poseydon"], ans:0},
+  {q:`Antik davr Yunon mifologiyasiga ko'ra, otash ma'budi qanday nomlanadi?`, opts:["Gefest","Eney","Apollon","Axilles"], ans:0},
+  {q:`Antik davr Yunon mifologiyasiga ko'ra, Osmon ma'budasi, ma'budlar malikasi qanday nomlanadi?`, opts:["Gera","Eney","Afrodita","Axilles"], ans:0},
+  {q:`Antik davr Yunon mifologiyasiga ko'ra, sevgi va go'zallik ma'budlari qanday nomlanadi?`, opts:["Afrodita va Erot","Eney","Gelios","Axilles"], ans:0},
+  {q:`Sofokl asarlari ko'rsatilgan qatorni toping.`, opts:["Barcha javoblar to'g'ri","Ayaks","Elektra","Shoh Edip"], ans:0},
+  {q:`Tragediyaning ma'nosi...`, opts:["echki qo'shig'i","janr","drama","badiiy asar"], ans:0},
+  {q:`"Anallar" (solnomalar) dostoni muallifi, Rim elining ikkinchi Gomeri bo'lishni orzu qilgan shoirning nomini toping.`, opts:["Kvint Enniy","Liviy Andronik","Katull","Gney Neviy"], ans:0},
+  {q:`Ismi "shaharlar va minoralar zavoli" ma'nosini anglatuvchi qahramon qaysi komediya personajidir?`, opts:["Pirgopolinik, «Maqtanchoq jangchi»","Megador, «Xumcha»","Artotrog, «Maqtanchoq jangchi»","Evklion, «Xumcha»"], ans:0},
+  {q:`Syujeti E.Vohidovning "Oltin devor" komediyasini eslatuvchi rim komediyasining nomini aniqlang.`, opts:["«Xumcha»","«Psevdol»","«Qaynona»","«Maqtanchoq jangchi»"], ans:0},
+  {q:`Latin she'riyatini tubdan o'zgartirib, eski saturn vaznini latin gekzametri bilan almashtirgan islohotchi shoir kim?`, opts:["Kvint Enniy","Liviy Andronik","Plavt","Gney Neviy"], ans:0},
+  {q:`Plavt komediyalarida deyarli uchramaydigan toifa vakillarini belgilang.`, opts:["Aristokratlar","Sudxo'rlar","Qo'shmachilar","Qullar"], ans:0},
+  {q:`Plavt asarlarida voqealarni harakatga keltiruvchi asosiy kuch bo'lgan toifa vakillari?`, opts:["qullar","baloxo'rlar (parasitlar)","sudxo'rlar","ma'shuqa qizlar"], ans:0},
+  {q:`Asarlarini asosan plebeylarga moslab yozgan rim shoirining ismi?`, opts:["Plavt","Gney Neviy","Kvint Enniy","Liviy Andronik"], ans:0},
+  {q:`Asosan yuqori tabaqa vakillari g'oya va maslaklarini ifodalab asarlar yozgan rimlik shoir nomini aniqlang.`, opts:["Terensiy","Gney Neviy","Kvint Enniy","Liviy Andronik"], ans:0},
+  {q:`Milliy mavzuda yozilgan rim tragediyasi qanday atalgan?`, opts:["protekstata","Togata","Palliate","Idilliya"], ans:0},
+  {q:`Karfagen urushi voqealariga bag'ishlangan "Pun urushi" dostoni muallifini aniqlang.`, opts:["Gney Neviy","Kvint Enniy","Liviy Andronik","Terensiy"], ans:0},
+  {q:`Rim xalqining troyaliklardan tarqalganligi haqidagi rivoyatga birinchi marta badiiy tus bergan shoir kim?`, opts:["Gney Neviy","Kvint Enniy","Liviy Andronik","Terensiy"], ans:0},
+  {q:`Komediyalarida Rimning yirik arboblarini masxaralagani uchun badarg'a qilingan shoirning nomi?`, opts:["Gney Neviy","Kvint Enniy","Liviy Andronik","Terensiy"], ans:0},
+  {q:`Plavtning "Xumcha" komediyasi qahramonlari berilgan javobni aniqlang.`, opts:["Evklion, Megador, Fedra","Likonid, Pirgopolinik, Evklion","Psevdol, Megador, Finikiya","Evklion, Likonid, Megador"], ans:0},
+  {q:`"Orator haqida", "Brut", va "Orator" asarlari muallifini aniqlang.`, opts:["Sitseron","Demosfen","Terensiy","Megador"], ans:0},
+  {q:`Qadimgi Rim mifologiyasida go'zallik ma'budasi qanday nomlangan?`, opts:["Venera","Demosfen","Apollon","Megador"], ans:0},
+  {q:`Qadimgi Rim mifologiyasida ma'budlar ma'budi qanday nomlangan?`, opts:["Yupiter","Apollon","Megador","Venera"], ans:0},
+  {q:`Qadimgi Rim mifologiyasida otash ma'budi qanday nomlangan?`, opts:["Vulkan","Venera","Yupiter","Megador"], ans:0},
+  {q:`Qadimgi Rim mifologiyasida dengiz ma'budi qanday nomlangan?`, opts:["Neptun","Venera","Yupiter","Vulkan"], ans:0},
+  {q:`Qadimgi Rim mifologiyasida qonli urushlar ma'budi qanday nomlangan?`, opts:["Mars","Venera","Yupiter","Vulkan"], ans:0},
+  {q:`Uyg'onish davrining muhim xususiyatlari ko'rsatilgan qatorni toping.`, opts:["Inson shaxsini ulug'lash, kishi ongini din sarqitlaridan tozalash","Adabiyotni rivojlanishi","She'riyatning ulug'lanishi","To'g'ri javob yo'q"], ans:0},
+  {q:`Dantega shuhrat keltirgan birinchi asari.`, opts:[`"Yangi hayot" she'rlar to'plami`,"Ziyofat","Nutq","To'g'ri javob yo'q"], ans:0},
+  {q:`Dante inson umrini necha faslga bo'ladi?`, opts:["4","2","1","6"], ans:0},
+  {q:`Quyidagi qaysi asar Dante ijodiga mansub?`, opts:[`"Ilohiy komediya"`,"Xalq","Nutq","To'g'ri javob yo'q"], ans:0},
+  {q:`Qaysi asar qahramoni quyuq o'rmonda adashib qoladi va uch yirtqich: arslon, bo'ri va qoplonga yo'liqadi? Uning oldiga Vergiliy keladi.`, opts:[`"Ilohiy komediya"`,"To'g'ri javob yo'q","Nutq","Xalq"], ans:0},
+  {q:`Shekspir ijodiga mansub bo'lgan asarni toping.`, opts:[`"Qirol Lir"`,"Tirilish","Xalq isyoni","Ilohiy komediya"], ans:0},
+  {q:`Britaniyaning keksa qiroli Lirning taxtdan voz kechishga hamda o'z qirolligini uch qiziga bo'lib berishga qaror qilishi to'g'risidagi voqea bilan boshlanadigan asar qaysi?`, opts:[`"Qirol Lir"`,"Tirilish","Xalq isyoni","Ilohiy komediya"], ans:0},
+  {q:`Gonerila, Regana, Kordeliya qaysi asar qahramonlari?`, opts:[`"Qirol Lir"`,"Tirilish","Xalq isyoni","Ilohiy komediya"], ans:0},
+  {q:`Gloster, Edmund, Edgard, masxaraboz obrazlari qaysi asarga tegishli?`, opts:[`"Qirol Lir"`,"Ulug' yo'l","Isyon","Komediya"], ans:0},
+  {q:`Angliyadagi ilk ma'rifatchilik adabiyotining vakili sifatida birinchilardan bo'lib qaysi ijodkor tilga olinadi?`, opts:["Daniyel Defo","Dante","Molyer","Ezop"], ans:0},
+  {q:`Daniyel Defoning mashhur asari?`, opts:["Robinzon Kruzo","Odesseya","Tatryuf","Masallar"], ans:0},
+  {q:`Robinzon Kruzo orolda necha yil qolib ketadi?`, opts:["28 yil","4 yil","20 yil","2 yil"], ans:0},
+  {q:`"Yunoniston shunday bir jahon ustaxonasiki" — fikr muallifi kim?`, opts:["Belinskiy","Sofokl","Suqrot","Geradot"], ans:0},
+  {q:`Antik madaniyat deb ataladigan madaniyatni yaratgan xalqlar qaysilar?`, opts:["yunon va rim xalqi","turk va o'zbek xalqi","turk va rim xalqi","yunon xalqi"], ans:0},
+  {q:`"Iliada" va "Odisseya" dostonlarining farqi nima?`, opts:["yunonlarning botirligi 'Illiada' orqali, donishmandligi 'Odisseya' orqali ko'rsatilgan","yunonlarning botirligi 'Odisseya' orqali ko'rsatilgan","biri yunon, ikkinchisi rim tarixini ko'rsatadi","birining muallifi aniq, ikkinchisining muallifi noaniq"], ans:0},
+  {q:`Xayoliy tushunchalardan hosil bo'lgan afsonalar yig'indisi nima deyiladi?`, opts:["mifologiya","miflar","Poemalar","ertak"], ans:0},
+  {q:`Drama so'zining ma'nosi nima?`, opts:["harakat","ijod","qo'l harakati","sahna"], ans:0},
+  {q:`Tragediya atamasi kimning nomi bilan bog'liq?`, opts:["Dionis","Gera","Zevs","Apollon"], ans:0},
+  {q:`Yunon madaniyatining oltin davri kimning davriga to'g'ri keladi?`, opts:["Perikl","Oktavyan","Artur","Aristotel"], ans:0},
+  {q:`Esxilning qaysi tragediyasi mifologik mavzuda yozilmagan?`, opts:[`"Iltijogo'ylar"`,"Eroniylar","Oresteya","Evmenidlar"], ans:1},
+  {q:`Erondan kelgan bosqinchilar qo'shini bilan massagetlar o'rtasida jangda forslarga kim boshchilik qilgan?`, opts:["Kir II","Doro II","Doro I","Sparangiz"], ans:0},
+  {q:`"Sofokl birinchi marta aktyorning sonini ikkitaga ko'paytirdi..." — Aristotelning «Poetika» asarida nuqtalar o'rnini to'ldiring.`, opts:["Sofokl","Edip","Esxil","Gomer"], ans:0},
+  {q:`Sofoklning "Shoh Edip" asari kim tomonidan tarjima qilingan?`, opts:["Asqad Muhtor","Ibrohim Yusupov","Hodi Zarifov","Mirkarim Osim"], ans:0},
+  {q:`Yevripidning yunon tragediyanavisligiga kiritgan yangiliklarini to'laroq aks ettirgan asari qaysi?`, opts:["«Medeya»","«Ion»","«Elektra»","«Yelena»"], ans:0},
+  {q:`Adabiyotimizning eng qadimgi yodgorliklaridan biri bo'lgan «To'maris» qissasi kim tufayli bizning zamonga qadar yetib kelgan?`, opts:["Gerodot","Mirkarim Osim","Gomer","Sofokl"], ans:0},
+  {q:`Notiqlik san'atini yanada yuksak bosqichlarga ko'targan ikkinchi buyuk zot sifatida tan olingan notiq kim?`, opts:["Demosfen","Esxil","Gomer","Sofokl"], ans:0},
+  {q:`Demosfen bir qancha vaqt Makedoniya istilosiga qarshi yunon xalqini nima bilan birlashtirgan?`, opts:["notiqligi bilan","dostonlari bilan","ishbilarmonligi bilan","tragediyalari bilan"], ans:0},
+  {q:`Iskandar istilosidan to Rim hukmronligigacha bo'lgan davr qanday davr deb yuritilgan?`, opts:["ellinizm davri","tragediya davri","komediya davri","ma'budlar davri"], ans:0},
+  {q:`Yunonlarda mifologiya asosan kimlar haqidagi rivoyatlar shaklida yuzaga kelgan?`, opts:["ma'budlar","oddiy xalqlar","qahramonlar","hayvonlar"], ans:0},
+  {q:`Nima sababli rim afsonalari afsonaviy emas, balki tarixiy shaxslar haqida hikoya qilgan?`, opts:["rimliklar ajdodlarini oddiy odamlar sifatida tasavvur qilganlari uchun","ular haqida ma'lumotlar yo'qligi uchun","afsonaviy qahramonlari kam bo'lganligi uchun","tarixga e'tiborlari kuchli bo'lganligi uchun"], ans:0},
+  {q:`Ispan xalq qahramonlik eposi berilgan qatorni belgilang.`, opts:[`"Sid haqidagi qo'shiq"`,"«Roland haqidagi qo'shiq»","«Shoh Edip»","Nibelunglar haqida qo'shiq"], ans:0},
+  {q:`"Poetika" asarini yozgan mashhur Yunon faylasufining nomini toping.`, opts:["Aristotel","Geradot","Gomer","Sitseron"], ans:0},
+  {q:`«Makbet», «Yuliy Sezar» tragediyalarini yozgan adib berilgan qatorni toping.`, opts:["Shekspir","Geradot","Sofokl","Dante Aligyeri"], ans:0},
+  {q:`O'ttizta she'rni o'z ichiga olgan «Yangi hayot» to'plami kimning qalamiga mansub?`, opts:["Dante","Shekspir","Geradot","Gyote"], ans:0},
+  {q:`Shekspirning tarixiy dramalari berilgan qatorni toping.`, opts:["«Genrix VI», «Richard III», «Qirol Ioann»","«Qiyiq qizning quyilishi», «Qirol Ioann», «Qirol Lir»","«Yuliy Sezar», «Yoz kechasidagi tush», «Genrix V»","«Otello», «Makbet», «Sevgining bexuda kuchayishi»"], ans:0},
+  {q:`Qaysi asar ritsarlik romanlariga parodiya sifatida yaratilgan va insoniyatning eng buyuk kitobi deb tan olingan?`, opts:["«Don Kixot»","«Qizil va qora»","«Gobsek»","«Gorio ota»"], ans:0},
+  {q:`Lamanch qishlog'ida istiqomat qiluvchi, familiyasi Kexona bo'lgan kambag'al dvoryan — bu qaysi qahramon?`, opts:["Don Kixot","Gobsek","Sancho","Kichkina ayiq"], ans:0},
+  {q:`Gyotening "Faust" tragediyasini o'zbek tiliga tarjima qilgan o'zbek shoiri qaysi?`, opts:["Erkin Vohidov","A.Oripov","Asqad Muxtor","A.Qahhor"], ans:0},
+  {q:`«Shoh Edip» tragediyasi qatnashuvchilari berilgan qatorni aniqlang.`, opts:["Edip, Iokasta, Lay, Kreont","Edip, Tiresiy, Medeya, Prometey","Edip, Iokasta, Lay, Medeya","Edip, Lay, Io, Germes"], ans:0},
+  {q:`Fransuz qahramonlik eposi berilgan qatorni toping.`, opts:["«Roland haqida qo'shiq»","«Robin Gud haqida qo'shiq»","«Sid haqida qo'shiq»","«Nibelunglar haqida qo'shiq»"], ans:0},
+  {q:`Ispan xalq qahramonlik eposi berilgan qatorni belgilang.`, opts:["«Sid haqida qo'shiq»","«Nibelunglar haqida qo'shiq»","«Robin Gud haqida qo'shiq»","«Roland haqida qo'shiq»"], ans:0},
+  {q:`«Chol va dengiz» asari muallifi kim?`, opts:["Ernest Xeminguey","Mark Tven","Teodor Drayzer","Jek London"], ans:0},
+  {q:`O'lat tarqalgan shahardan chiqib ketgan yetti yosh qizlar va uch yigit Florensiya yaqinidagi bog'i Eramga borib xushchaqchaqlik bilan vaqt o'tkazishlari qaysi asarda tasvirlangan?`, opts:["«Dekamiron»","«Qizil va qora»","«Hiloliya»","«Voqeanoma»"], ans:0},
+  {q:`Ispaniya uyg'onish davri adabiyotining buyuk namoyandasini belgilang.`, opts:["Servantes","Dante","Mark Tven","Jek London"], ans:0},
+  {q:`«Qaroqchilar», «Makr va muhabbat» «Orlean qizi» kabi mashhur tragediyalarning muallifi kim?`, opts:["Shiller","Dante","Jek London","Gyote"], ans:0},
+  {q:`"Roman hayratomuz syujeti, ajoyib-g'aroyib obrazlar va lavhalarga boyligi bilan barcha yoshdagi kitobxonlarni maftun etadi... unda o'sha davr Angliyadagi hukmron sinfning chirkin urf-odatlari... yoritilgan." Bu qaysi asar?`, opts:["«Gulliverning sayohatlari»","«Robinzon Kruzo»","«Otello»","«Faust»"], ans:0},
+  {q:`«Robinzon Kruzo», «Kapitan Singlton», «Kavalerning memuarlari», «Roksana» kabi asarlar muallifini toping.`, opts:["Daniel Defo","Jonatan Svift","Gyote","Onore de Balzak"], ans:0},
+  {q:`Germaniyada romantizm janri taraqqiyotiga hissa qo'shganlar kimlar?`, opts:["G.Geyne, aka-uka Vilgelm va Yakob Grimmlar","Bayron, Shiller, Gyote","Viktor Gyugo, H.Heyne, Shellir","Shekspir, Tomas Mor, Jeyms Fenimor Kuper"], ans:0},
+  {q:`Ma'rifatchilik davrining bosh masalasi qanday?`, opts:["Aql-idrokni ulug'lash","Zulmni qoralash","Jaholatga qarshi ma'rifat bilan kurashish","Bu dunyoning yarmi rohat, yarmi g'amdir, shukr qil."], ans:2},
+  {q:`Fransiyada romantizm janri taraqqiyotiga hissa qo'shganlar kimlar?`, opts:["Viktor Gyugo, Jorj Sand","Shiller, Ekzyuperi, Bayron","Servantes, Lorka, Neruda","Jeyms Fenimor Kuper, Bayron"], ans:0},
+  {q:`Kamyu qaysi asari uchun Nobel mukofotiga sazovor bo'lgan?`, opts:["«Begona»","«Makbet»","«Vabo»","«Don Juan»"], ans:2},
+  {q:`"Makr va muhabbat" asarining muallifi kim?`, opts:["Shiller","Balzak","Gyugo","Dante"], ans:0},
+  {q:`Hind xalqining sevimli eposlaridan biri bo'lib, Ayodxya shohligida miloddan avvalgi ikkinchi mingyilliklarda bo'lib o'tgan voqealarni aks ettirgan asar.`, opts:[`"Romayana"`,"Mahabharata","Vedalar","Vedanta"], ans:0},
+  {q:`A.S.Pushkin romantizmining ilk namunasi bo'lgan asari qaysi?`, opts:[`"Yevgeniy Onegin"`,"Kavkaz asiri","Lo'lilar","Bog'chasaroy fontani"], ans:1},
+  {q:`"Ityurak" asarining muallifi kim?`, opts:["M.Bulgakov","Chexov","Tolstoy","Dostoyevskiy"], ans:0},
+  {q:`Defoning "Robinzon Kruzo" romaniga asosiy turtki bo'lgan sabablardan biri?`, opts:["1713-yili ingliz yozuvchisi Richard Stil «Angliyalik» jurnalida Aleksandr Selkrik to'g'risidagi ocherk bilan chiqadi","To'g'ri javob yo'q","Bu jarayonni o'zi boshdan kechirgan","Hech qanday turtki bo'lgan sabab yo'q"], ans:0},
+];
+
+let current = 0;
+let score = 0;
+let answered = false;
+let isDark = false;
+
+const letters = ['A','B','C','D'];
+
+function shuffle(arr) {
+  return [...arr].sort(() => Math.random() - 0.5);
+}
+
+// Shuffle questions once
+const questions = shuffle(rawQuestions);
+
+function updateProgress() {
+  const pct = (current / questions.length) * 100;
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('scoreBadge').textContent = score + ' / ' + current;
+}
+
+function render() {
+  if (current >= questions.length) {
+    showScore();
+    return;
+  }
+  answered = false;
+  const q = questions[current];
+  const area = document.getElementById('quizArea');
+  
+  // Shuffle options while keeping track of correct answer
+  const indexed = q.opts.map((o, i) => ({text: o, isCorrect: i === q.ans}));
+  const shuffled = shuffle(indexed);
+  
+  area.innerHTML = `
+    <div class="question-counter">Savol ${current + 1} / ${questions.length}</div>
+    <div class="card">
+      <div class="question-text">${q.q}</div>
+      <div class="options" id="optionsList">
+        ${shuffled.map((opt, i) => `
+          <button class="option-btn" data-correct="${opt.isCorrect}" onclick="choose(this)">
+            <span class="opt-letter">${letters[i]}</span>
+            <span>${opt.text}</span>
+          </button>
+        `).join('')}
+      </div>
+      <div id="feedback"></div>
+    </div>
+  `;
+  updateProgress();
+}
+
+function choose(btn) {
+  if (answered) return;
+  answered = true;
+  const isCorrect = btn.dataset.correct === 'true';
+  
+  // Disable all
+  document.querySelectorAll('.option-btn').forEach(b => {
+    b.classList.add('disabled');
+    if (b.dataset.correct === 'true') b.classList.add('correct');
+  });
+  
+  if (isCorrect) {
+    btn.classList.add('correct');
+    score++;
+  } else {
+    btn.classList.add('wrong');
+  }
+
+  const fb = document.getElementById('feedback');
+  fb.innerHTML = isCorrect
+    ? `<div class="feedback-row ok">✅ To'g'ri javob!</div>`
+    : `<div class="feedback-row err">❌ Noto'g'ri! To'g'ri javob ko'rsatilgan.</div>`;
+  
+  // Add next button
+  fb.innerHTML += `<button class="next-btn" onclick="next()">${current + 1 < questions.length ? 'Keyingi savol →' : 'Natijani ko\'rish →'}</button>`;
+  
+  updateProgress();
+}
+
+function next() {
+  current++;
+  render();
+}
+
+function showScore() {
+  const pct = Math.round((score / questions.length) * 100);
+  let grade, gradeColor;
+  if (pct >= 90) { grade = '🏆 A\'lo'; gradeColor = '#2d7a3c'; }
+  else if (pct >= 70) { grade = '👍 Yaxshi'; gradeColor = '#8b5e3c'; }
+  else if (pct >= 50) { grade = '📘 Qoniqarli'; gradeColor = '#c4914a'; }
+  else { grade = '📚 Ko\'proq o\'qing'; gradeColor = '#c0392b'; }
+
+  document.getElementById('progressFill').style.width = '100%';
+  document.getElementById('scoreBadge').textContent = score + ' / ' + questions.length;
+
+  document.getElementById('quizArea').innerHTML = `
+    <div class="card score-screen">
+      <div class="score-circle">
+        <div class="score-num">${score}</div>
+        <div class="score-of">/ ${questions.length}</div>
+      </div>
+      <div class="score-title">Test yakunlandi!</div>
+      <div class="score-sub">${pct}% to'g'ri javob berdingiz</div>
+      <div class="score-grade" style="background:${gradeColor}20;color:${gradeColor};border:1px solid ${gradeColor}40">${grade}</div>
+      <br>
+      <button class="restart-btn" onclick="restart()">🔄 Qayta boshlash</button>
+    </div>
+  `;
+}
+
+function restart() {
+  current = 0;
+  score = 0;
+  // Re-shuffle
+  questions.sort(() => Math.random() - 0.5);
+  render();
+}
+
+document.getElementById('themeBtn').addEventListener('click', () => {
+  isDark = !isDark;
+  document.body.classList.toggle('dark', isDark);
+  document.getElementById('themeBtn').textContent = isDark ? '☀️' : '🌙';
+});
+
+render();
+</script>
+</body>
+</html>
